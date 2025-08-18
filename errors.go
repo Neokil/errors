@@ -18,7 +18,11 @@ type internalError struct {
 
 // Error implements the error interface for internalError.
 func (e *internalError) Error() string {
-	return e.Message
+	if e.Kind == "" {
+		return e.Message
+	}
+
+	return "[" + e.Kind + "] " + e.Message
 }
 
 // Unwrap implements the Unwrap method for internalError.
@@ -108,7 +112,13 @@ func New(kind string, msg string) error {
 // Wrap creates a new error that wraps the given parent error.
 // The stacktrace is captured at the time of creation.
 // The kind is used to categorize the error.
+// If the error is already wrapped we return the existing error
 func Wrap(kind string, parent error) error {
+	internalErr, ok := parent.(*internalError)
+	if ok {
+		return internalErr
+	}
+
 	err := internalNew(kind, parent.Error())
 	err.Parent = parent
 
@@ -134,4 +144,63 @@ func Annotate(err error, key string, value any) error {
 	internalErr.Annotations[key] = value
 
 	return internalErr
+}
+
+// GetAnnotations returns all annotations of the specified error and a boolean indicating if they exist
+func GetAnnotations(err error) (map[string]any, bool) {
+	internalErr, ok := err.(*internalError)
+	if !ok {
+		return nil, false
+	}
+
+	if len(internalErr.Annotations) == 0 {
+		return nil, false
+	}
+
+	return internalErr.Annotations, true
+}
+
+// HasAnnotation checks if the error has a specific annotation attached
+func HasAnnotation(err error, key string) bool {
+	internalErr, ok := err.(*internalError)
+	if !ok {
+		return false
+	}
+	_, exists := internalErr.Annotations[key]
+
+	return exists
+}
+
+// GetAnnotation returns an annotation by key and a boolean indicating if the annotation exists
+func GetAnnotation(err error, key string) (any, bool) {
+	internalErr, ok := err.(*internalError)
+	if !ok {
+		return nil, false
+	}
+	value, exists := internalErr.Annotations[key]
+	if !exists {
+		return nil, false
+	}
+
+	return value, true
+}
+
+// HasKind checks if the error has a kind set
+func HasKind(err error) bool {
+	internalErr, ok := err.(*internalError)
+	if !ok {
+		return false
+	}
+
+	return internalErr.Kind != ""
+}
+
+// GetKind returns the kind of the error and a boolean indicating if it is set
+func GetKind(err error) (string, bool) {
+	internalErr, ok := err.(*internalError)
+	if !ok {
+		return "", false
+	}
+
+	return internalErr.Kind, true
 }
