@@ -17,7 +17,7 @@ func TestLogNewErrorWithSlog(t *testing.T) {
 	logOutput := bytes.NewBuffer([]byte{})
 	logger := slog.New(slog.NewJSONHandler(logOutput, &slog.HandlerOptions{}))
 
-	err := errors.New("server-side", "an internal server error occurred")
+	err := errors.New("an internal server error occurred", errors.WithKind("server-side"))
 	errors.Annotate(err, "current_user", "demo-user@example.com")
 	logger.Error("an error occurred", "err", err)
 	t.Log(logOutput.String())
@@ -45,7 +45,7 @@ func TestLogNewErrorWithSlog(t *testing.T) {
 }
 
 func TestPrintErrorWithFormat(t *testing.T) {
-	err := errors.New("server-side", "an internal server error occurred")
+	err := errors.New("an internal server error occurred", errors.WithKind("server-side"))
 	errors.Annotate(err, "current_user", "demo-user@example.com")
 	output := fmt.Sprintf("%+v", err)
 	t.Log(output)
