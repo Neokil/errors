@@ -74,12 +74,17 @@ func (e *internalError) LogValue() slog.Value {
 	return slog.GroupValue(attrs...)
 }
 
-func internalNew(kind string, msg string) *internalError {
-	return &internalError{
-		Kind:       kind,
+func internalNew(msg string, opts ...func(*internalError)) *internalError {
+	err := &internalError{
+		Kind:       "-",
 		Message:    msg,
 		Stacktrace: stackFromCallers(),
 	}
+	for _, opt := range opts {
+		opt(err)
+	}
+
+	return err
 }
 
 func stackFromCallers() string {
@@ -105,22 +110,47 @@ func stackFromCallers() string {
 // The stacktrace is captured at the time of creation.
 // The kind is used to categorize the error, and the message is used to
 // provide additional context about the error.
-func New(kind string, msg string) error {
-	return internalNew(kind, msg)
+func New(msg string, opts ...func(*internalError)) error {
+	return internalNew(msg, opts...)
+}
+
+func WithKind(kind string) func(*internalError) {
+	return func(ie *internalError) {
+		ie.Kind = kind
+	}
+}
+
+func WithAnnotation(key string, value any) func(*internalError) {
+	return func(ie *internalError) {
+		if ie.Annotations == nil {
+			ie.Annotations = make(map[string]any)
+		}
+		ie.Annotations[key] = value
+	}
+}
+
+func WithMessage(msg string) func(*internalError) {
+	return func(ie *internalError) {
+		ie.Message = msg
+	}
 }
 
 // Wrap creates a new error that wraps the given parent error.
 // The stacktrace is captured at the time of creation.
 // The kind is used to categorize the error.
 // If the error is already wrapped we return the existing error
-func Wrap(kind string, parent error) error {
+func Wrap(parent error, opts ...func(*internalError)) error {
 	internalErr, ok := parent.(*internalError)
 	if ok {
 		return internalErr
 	}
 
-	err := internalNew(kind, parent.Error())
+	err := internalNew(parent.Error())
 	err.Parent = parent
+
+	for _, opt := range opts {
+		opt(err)
+	}
 
 	return err
 }
@@ -135,7 +165,7 @@ func Annotate(err error, key string, value any) error {
 	}
 	internalErr, ok := err.(*internalError)
 	if !ok {
-		internalErr = internalNew("", err.Error())
+		internalErr = internalNew(err.Error())
 		internalErr.Parent = err
 	}
 	if internalErr.Annotations == nil {
