@@ -1,4 +1,4 @@
-module github.com/Neokil/errors
+module github.com/talon-one/errors
 
 go 1.24.2
 

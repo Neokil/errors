@@ -15,14 +15,14 @@ A Go library for creating, wrapping, and annotating errors with additional conte
 To install the library, run:
 
 ```bash
-go get github.com/Neokil/errors
+go get github.com/talon-one/errors
 ```
 
 ## Usage
 ### Creating a New Error
 Use the `New` function to create a new error with a specific kind and message:
 ```golang
-import "github.com/Neokil/errors"
+import "github.com/talon-one/errors"
 
 err := errors.New("server-side", "an internal server error occurred")
 ```
@@ -30,7 +30,7 @@ err := errors.New("server-side", "an internal server error occurred")
 ### Wrapping an Existing Error
 Use the `Wrap` function to wrap an existing error with a new kind:
 ```golang
-import "github.com/Neokil/errors"
+import "github.com/talon-one/errors"
 
 wrappedErr := errors.Wrap("database", err)
 ```
@@ -38,7 +38,7 @@ wrappedErr := errors.Wrap("database", err)
 Annotating an Error
 Use the `Annotate` function to add key-value pairs to an error for additional context:
 ```golang
-import "github.com/Neokil/errors"
+import "github.com/talon-one/errors"
 
 annotatedErr := errors.Annotate(err, "current_user", "demo-user@example.com")
 ```
@@ -48,7 +48,7 @@ The library integrates with `log/slog` for structured logging:
 ```golang
 import (
     "log/slog"
-    "github.com/Neokil/errors"
+    "github.com/talon-one/errors"
 )
 
 err := errors.New("server-side", "an internal server error occurred")
@@ -67,7 +67,7 @@ slog.Error("an error occurred", "err", err)
         "annotations": {
             "current_user": "demo-user@example.com"
         },
-        "stacktrace": "github.com/Neokil/errors_test.TestLogNewErrorWithSlog\n\t/.../errors/errors_test.go:20\ntesting.tRunner\n\t/.../src/testing/testing.go:1792\n"
+        "stacktrace": "github.com/talon-one/errors_test.TestLogNewErrorWithSlog\n\t/.../errors/errors_test.go:20\ntesting.tRunner\n\t/.../src/testing/testing.go:1792\n"
     }
 }
 ```
@@ -86,7 +86,7 @@ fmt.Printf("%+v\n", err)
     "annotations": {
         "current_user": "demo-user@example.com"
     },
-    "stacktrace": "github.com/Neokil/errors_test.TestPrintErrorWithFormat\n\t/.../errors/errors_test.go:48\ntesting.tRunner\n\t/.../src/testing/testing.go:1792\n"
+    "stacktrace": "github.com/talon-one/errors_test.TestPrintErrorWithFormat\n\t/.../errors/errors_test.go:48\ntesting.tRunner\n\t/.../src/testing/testing.go:1792\n"
 }
 ```
 

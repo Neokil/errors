@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Neokil/errors"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/talon-one/errors"
 )
 
 func TestLogNewErrorWithSlog(t *testing.T) {
